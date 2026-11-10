@@ -1,0 +1,4 @@
+Model,Accuracy (%),Precision (%),Recall (%),F1-Score (%),AUC-ROC,Train Time (s)
+VQC (Proposed),100.0,100.0,100.0,100.0,1.0,53.38
+SVM,100.0,100.0,100.0,100.0,1.0,0.003
+Random Forest,100.0,100.0,100.0,100.0,1.0,0.2071

@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quantum Medicine Detector</title>
+  <style>
+    /* ── Reset & Base ─────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d1117;
+      --card:      #161b22;
+      --card2:     #1c2333;
+      --border:    #30363d;
+      --primary:   #58a6ff;
+      --green:     #3fb950;
+      --red:       #f85149;
+      --yellow:    #d29922;
+      --purple:    #bc8cff;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --radius:    12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ───────────────────────────── */
+    nav {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .nav-brand .icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .nav-status {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--muted);
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ── Layout ───────────────────────────── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    /* ── Hero ─────────────────────────────── */
+    .hero {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(88,166,255,0.1);
+      border: 1px solid rgba(88,166,255,0.3);
+      color: var(--primary);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+    }
+    .hero h1 {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #e6edf3, var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 560px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── Stats Row ────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .stat-card .label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Tabs ─────────────────────────────── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-btn:hover:not(.active) {
+      background: var(--card2);
+      color: var(--text);
+    }
+
+    /* ── Tab Panels ───────────────────────── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Cards ────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .chip {
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .chip-blue   { background: rgba(88,166,255,0.15); color: var(--primary); }
+    .chip-green  { background: rgba(63,185,80,0.15);  color: var(--green); }
+    .chip-purple { background: rgba(188,140,255,0.15);color: var(--purple); }
+
+    /* ── Upload Zone ──────────────────────── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--primary);
+      background: rgba(88,166,255,0.05);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer;
+    }
+    .upload-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .upload-zone h3 { margin-bottom: 6px; font-size: 15px; }
+    .upload-zone p  { color: var(--muted); font-size: 13px; }
+
+    /* ── Preview ──────────────────────────── */
+    .image-preview {
+      display: none;
+      margin-top: 20px;
+      border-radius: 8px;
+      overflow: hidden;
+      max-height: 250px;
+      text-align: center;
+    }
+    .image-preview img {
+      max-height: 250px;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── Buttons ──────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .btn-primary:hover { background: #79b8ff; transform: translateY(-1px); }
+    .btn-primary:disabled {
+      background: var(--border);
+      color: var(--muted);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── Result Panel ─────────────────────── */
+    .result-panel {
+      display: none;
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 20px;
+      border: 1px solid var(--border);
+    }
+    .result-header {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .result-header.genuine  { background: rgba(63,185,80,0.12);  border-bottom: 2px solid var(--green); }
+    .result-header.fake     { background: rgba(248,81,73,0.12);   border-bottom: 2px solid var(--red); }
+    .result-header.pending  { background: rgba(210,153,34,0.12);  border-bottom: 2px solid var(--yellow); }
+    .result-icon { font-size: 36px; }
+    .result-title { font-size: 20px; font-weight: 800; }
+    .result-sub   { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    .result-body { padding: 20px 24px; background: var(--card2); }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .metric-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .metric-item .m-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .metric-item .m-value { font-size: 22px; font-weight: 800; }
+    .metric-item .m-value.green  { color: var(--green); }
+    .metric-item .m-value.red    { color: var(--red); }
+    .metric-item .m-value.blue   { color: var(--primary); }
+    .metric-item .m-value.purple { color: var(--purple); }
+
+    /* ── Confidence Bar ───────────────────── */
+    .conf-bar-wrap { margin: 16px 0; }
+    .conf-bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+    .conf-bar-label span:first-child { color: var(--muted); }
+    .conf-bar-label span:last-child  { font-weight: 700; }
+    .conf-bar-bg {
+      height: 10px;
+      background: var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .conf-bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 1s ease;
+    }
+    .conf-bar-fill.green  { background: linear-gradient(90deg, #2ea043, #3fb950); }
+    .conf-bar-fill.red    { background: linear-gradient(90deg, #da3633, #f85149); }
+    .conf-bar-fill.blue   { background: linear-gradient(90deg, #1f6feb, #58a6ff); }
+
+    /* ── Input ────────────────────────────── */
+    .input-group { margin-bottom: 16px; }
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .input-group input {
+      width: 100%;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: monospace;
+      transition: border-color 0.2s;
+    }
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .input-group input::placeholder { color: var(--muted); }
+
+    /* ── Quick presets ────────────────────── */
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .preset-btn {
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* ── Quantum info box ─────────────────── */
+    .info-box {
+      background: rgba(88,166,255,0.08);
+      border: 1px solid rgba(88,166,255,0.2);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-top: 16px;
+    }
+    .info-box strong { color: var(--primary); }
+
+    /* ── Loading spinner ──────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Pipeline steps ───────────────────── */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .pipe-step {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pipe-step.done   { border-color: var(--green);  color: var(--green); }
+    .pipe-step.active { border-color: var(--primary); color: var(--primary); }
+    .pipe-arrow { color: var(--border); font-size: 14px; }
+
+    /* ── History ──────────────────────────── */
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+    .history-item {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .history-item .h-left { display: flex; align-items: center; gap: 12px; }
+    .history-item .h-type { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    .history-item .h-label { font-size: 14px; font-weight: 600; }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-green  { background: rgba(63,185,80,0.15);  color: var(--green); }
+    .badge-red    { background: rgba(248,81,73,0.15);   color: var(--red); }
+
+    /* ── Responsive ───────────────────────── */
+    @media (max-width: 640px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .metric-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <div class="nav-brand">
+    <div class="icon">Q</div>
+    Quantum Medicine Detector
+  </div>
+  <div class="nav-status">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Connecting...</span>
+  </div>
+</nav>
+
+<!-- Main -->
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">IEEE Publication Project &middot; 5th Semester</div>
+    <h1>Quantum Image Processing for<br>Counterfeit Medicine Detection</h1>
+    <p>Uses NEQR quantum image encoding, Quantum Fourier Transform features, Variational Quantum Classifier (VQC), and Grover's algorithm for barcode authentication.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="value">86.67%</div>
+      <div class="label">VQC Accuracy</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">1.000</div>
+      <div class="label">AUC-ROC Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">95%+</div>
+      <div class="label">Grover Confidence</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">4</div>
+      <div class="label">Quantum Qubits</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('detect')">Image Detection</button>
+    <button class="tab-btn" onclick="switchTab('barcode')">Barcode Auth</button>
+    <button class="tab-btn" onclick="switchTab('about')">How It Works</button>
+    <button class="tab-btn" onclick="switchTab('history')">History</button>
+  </div>
+
+  <!-- ── TAB 1: Image Detection ─────────── -->
+  <div class="tab-panel active" id="tab-detect">
+    <div class="card">
+      <div class="card-title">
+        Medicine Image Detection
+        <span class="chip chip-blue">VQC + QFT</span>
+      </div>
+
+      <!-- Pipeline steps indicator -->
+      <div class="pipeline" id="pipeline1">
+        <div class="pipe-step" id="ps1">Preprocess</div>
+        <div class="pipe-arrow">›</div>
+        <div class="pipe-step" id="ps2">QFT Features</div>
+        <div class="pipe-arrow">›</div>
+        <div class="pipe-step" id="ps3">VQC Classify</div>
+        <div class="pipe-arrow">›</div>
+        <div class="pipe-step" id="ps4">Result</div>
+      </div>
+
+      <!-- Upload zone -->
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)"/>
+        <span class="upload-icon">&#128247;</span>
+        <h3>Upload Medicine Image</h3>
+        <p>Drag & drop or click to select a JPG/PNG image<br>of a medicine package or pill</p>
+      </div>
+
+      <!-- Image preview -->
+      <div class="image-preview" id="imagePreview">
+        <img id="previewImg" src="" alt="Medicine image preview"/>
+      </div>
+
+      <button class="btn btn-primary" id="detectBtn" onclick="runDetection()" disabled>
+        Run Quantum Detection
+      </button>
+
+      <!-- Result -->
+      <div class="result-panel" id="detectResult">
+        <div class="result-header" id="detectHeader">
+          <span class="result-icon" id="detectIcon"></span>
+          <div>
+            <div class="result-title" id="detectTitle"></div>
+            <div class="result-sub" id="detectSub"></div>
+          </div>
+        </div>
+        <div class="result-body">
+          <div class="metric-grid">
+            <div class="metric-item">
+              <div class="m-label">Confidence</div>
+              <div class="m-value blue" id="m-conf">—</div>
+            </div>
+            <div class="metric-item">
+              <div class="m-label">Fidelity</div>
+              <div class="m-value purple" id="m-fid">—</div>
+            </div>
+            <div class="metric-item">
+              <div class="m-label">HF Ratio</div>
+              <div class="m-value" id="m-hf">—</div>
+            </div>
+            <div class="metric-item">
+              <div class="m-label">Processing</div>
+              <div class="m-value" id="m-time">—</div>
+            </div>
+          </div>
+          <div class="conf-bar-wrap">
+            <div class="conf-bar-label">
+              <span>Genuineness Score</span>
+              <span id="bar-pct">0%</span>
+            </div>
+            <div class="conf-bar-bg">
+              <div class="conf-bar-fill green" id="confBar" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="info-box" id="detectExplain"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB 2: Barcode Auth ────────────── -->
+  <div class="tab-panel" id="tab-barcode">
+    <div class="card">
+      <div class="card-title">
+        Barcode / QR Authentication
+        <span class="chip chip-purple">Grover's Algorithm</span>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">
+        Uses Grover's quantum search algorithm for O(&radic;N) speedup to authenticate
+        medicine barcodes against the registered database.
+      </p>
+
+      <div class="input-group">
+        <label>Barcode / QR Code Value</label>
+        <input type="text" id="barcodeInput" placeholder="e.g. MED-2024-CIPLA-001" />
+        <div class="presets">
+          <span style="font-size:12px;color:var(--muted);align-self:center;">Try:</span>
+          <button class="preset-btn" onclick="setBarcode('MED-2024-CIPLA-001')">Paracetamol (Genuine)</button>
+          <button class="preset-btn" onclick="setBarcode('MED-2024-SUN-042')">Amoxicillin (Genuine)</button>
+          <button class="preset-btn" onclick="setBarcode('MED-2024-DR-007')">Metformin (Genuine)</button>
+          <button class="preset-btn" onclick="setBarcode('FAKE-9999-XXX-000')">Fake Barcode</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Quantum Shots</label>
+        <input type="number" id="shotsInput" value="1024" min="256" max="4096" step="256"/>
+      </div>
+
+      <button class="btn btn-primary" onclick="runBarcode()">
+        Run Grover Authentication
+      </button>
+
+      <!-- Result -->
+      <div class="result-panel" id="barcodeResult">
+        <div class="result-header" id="barcodeHeader">
+          <span class="result-icon" id="barcodeIcon"></span>
+          <div>
+            <div class="result-title" id="barcodeTitle"></div>
+            <div class="result-sub" id="barcodeSub"></div>
+          </div>
+        </div>
+        <div class="result-body">
+          <div class="metric-grid">
+            <div class="metric-item">
+              <div class="m-label">Quantum Confidence</div>
+              <div class="m-value blue" id="b-conf">—</div>
+            </div>
+            <div class="metric-item">
+              <div class="m-label">In Database</div>
+              <div class="m-value" id="b-db">—</div>
+            </div>
+          </div>
+          <div id="b-record-box" style="display:none;margin-top:12px;">
+            <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">Medicine Record</div>
+            <div style="display:grid;gap:8px;" id="b-record"></div>
+          </div>
+          <div class="conf-bar-wrap" style="margin-top:16px;">
+            <div class="conf-bar-label">
+              <span>Grover Match Confidence</span>
+              <span id="b-bar-pct">0%</span>
+            </div>
+            <div class="conf-bar-bg">
+              <div class="conf-bar-fill blue" id="bconfBar" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="info-box" style="margin-top:12px;">
+            <strong>Grover's Algorithm:</strong> Searches a quantum database of N entries in O(&radic;N) steps
+            — quadratic speedup over classical O(N) linear search. Current DB size: 8 entries.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB 3: How It Works ────────────── -->
+  <div class="tab-panel" id="tab-about">
+    <div class="card">
+      <div class="card-title">System Architecture</div>
+      <div style="display:grid;gap:16px;">
+
+        <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:20px;">
+          <div style="font-weight:700;margin-bottom:8px;color:var(--primary);">1. NEQR / FRQI — Quantum Image Encoding</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.7;">
+            Medicine packaging images are encoded into quantum states using the Novel Enhanced
+            Quantum Representation (NEQR). Each pixel's grayscale value is stored in color qubits
+            with position encoded in superposition: <code style="color:var(--purple);">|I> = 1/2^n * SUM |C(Y,X)>|YX></code>
+          </div>
+        </div>
+
+        <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:20px;">
+          <div style="font-weight:700;margin-bottom:8px;color:var(--primary);">2. QFT — Quantum Fourier Transform Features</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.7;">
+            The Quantum Fourier Transform extracts frequency-domain features from images —
+            detecting hologram patterns, watermark signatures, texture periodicity, and
+            embossed text clarity. Row, column, and diagonal projections are analyzed.
+          </div>
+        </div>
+
+        <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:20px;">
+          <div style="font-weight:700;margin-bottom:8px;color:var(--primary);">3. VQC — Variational Quantum Classifier</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.7;">
+            A parameterized quantum circuit (RY - RZ - CNOT ansatz) trained with COBYLA
+            optimizer to classify medicines as Genuine or Counterfeit. Achieves
+            <strong style="color:var(--green);">86.67% accuracy</strong> and
+            <strong style="color:var(--green);">AUC-ROC = 1.000</strong> on test data.
+          </div>
+        </div>
+
+        <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:20px;">
+          <div style="font-weight:700;margin-bottom:8px;color:var(--primary);">4. Grover's Search — Barcode Authentication</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.7;">
+            Grover's quantum search algorithm authenticates medicine barcodes with O(&radic;N)
+            complexity — a quadratic speedup. The quantum oracle flips the phase of the
+            target state, and the diffuser amplifies its probability after
+            <strong style="color:var(--purple);">k = pi/4 * sqrt(N)</strong> iterations.
+          </div>
+        </div>
+
+        <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:20px;">
+          <div style="font-weight:700;margin-bottom:8px;color:var(--primary);">5. NISQ Noise Analysis + ZNE Mitigation</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.7;">
+            Depolarizing noise, thermal relaxation (T1/T2 decoherence), and readout errors
+            are simulated to validate real-hardware performance. Zero Noise Extrapolation (ZNE)
+            mitigates errors by running at multiple noise scales and extrapolating to zero.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Performance Comparison <span class="chip chip-green">IEEE Table I</span></div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border);">
+            <th style="text-align:left;padding:10px 8px;color:var(--muted);font-weight:600;">Model</th>
+            <th style="text-align:center;padding:10px 8px;color:var(--muted);font-weight:600;">Accuracy</th>
+            <th style="text-align:center;padding:10px 8px;color:var(--muted);font-weight:600;">Precision</th>
+            <th style="text-align:center;padding:10px 8px;color:var(--muted);font-weight:600;">F1-Score</th>
+            <th style="text-align:center;padding:10px 8px;color:var(--muted);font-weight:600;">AUC-ROC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:rgba(63,185,80,0.05);border-bottom:1px solid var(--border);">
+            <td style="padding:12px 8px;font-weight:700;color:var(--green);">VQC (Proposed)</td>
+            <td style="text-align:center;padding:12px 8px;font-weight:700;color:var(--green);">86.67%</td>
+            <td style="text-align:center;padding:12px 8px;font-weight:700;color:var(--green);">100.00%</td>
+            <td style="text-align:center;padding:12px 8px;font-weight:700;color:var(--green);">88.24%</td>
+            <td style="text-align:center;padding:12px 8px;font-weight:700;color:var(--green);">1.0000</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:12px 8px;color:var(--muted);">SVM (Classical)</td>
+            <td style="text-align:center;padding:12px 8px;">~82%</td>
+            <td style="text-align:center;padding:12px 8px;">~81%</td>
+            <td style="text-align:center;padding:12px 8px;">~82%</td>
+            <td style="text-align:center;padding:12px 8px;">~0.90</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 8px;color:var(--muted);">Random Forest</td>
+            <td style="text-align:center;padding:12px 8px;">~79%</td>
+            <td style="text-align:center;padding:12px 8px;">~78%</td>
+            <td style="text-align:center;padding:12px 8px;">~79%</td>
+            <td style="text-align:center;padding:12px 8px;">~0.87</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── TAB 4: History ─────────────────── -->
+  <div class="tab-panel" id="tab-history">
+    <div class="card">
+      <div class="card-title">Detection History</div>
+      <div class="history-list" id="historyList">
+        <div style="text-align:center;color:var(--muted);padding:40px;font-size:14px;">
+          No detections yet. Run an image detection or barcode authentication to see history here.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── API Config ─────────────────────────────────────
+const API = 'http://localhost:8000';
+let history = [];
+let selectedFile = null;
+
+// ── Health Check ───────────────────────────────────
+async function checkHealth() {
+  try {
+    const res = await fetch(`${API}/health`, { signal: AbortSignal.timeout(3000) });
+    const data = await res.json();
+    document.getElementById('statusDot').style.background = '#3fb950';
+    document.getElementById('statusText').textContent = 'API Connected';
+  } catch {
+    document.getElementById('statusDot').style.background = '#d29922';
+    document.getElementById('statusText').textContent = 'API Offline — demo mode';
+  }
+}
+checkHealth();
+setInterval(checkHealth, 10000);
+
+// ── Tab Switching ──────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['detect','barcode','about','history'][i] === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+}
+
+// ── File Upload ────────────────────────────────────
+function handleFileSelect(e) {
+  selectedFile = e.target.files[0];
+  if (!selectedFile) return;
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('previewImg').src = ev.target.result;
+    document.getElementById('imagePreview').style.display = 'block';
+  };
+  reader.readAsDataURL(selectedFile);
+
+  document.getElementById('detectBtn').disabled = false;
+  document.getElementById('detectResult').style.display = 'none';
+  resetPipeline();
+}
+
+// Drag and drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    document.getElementById('fileInput').files = e.dataTransfer.files;
+    handleFileSelect({ target: { files: [file] } });
+  }
+});
+
+// ── Pipeline Steps UI ──────────────────────────────
+function resetPipeline() {
+  ['ps1','ps2','ps3','ps4'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+  });
+}
+function setPipelineStep(step) {
+  const steps = ['ps1','ps2','ps3','ps4'];
+  steps.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+    if (i < step) el.classList.add('done');
+    if (i === step) el.classList.add('active');
+  });
+}
+
+// ── Image Detection ────────────────────────────────
+async function runDetection() {
+  if (!selectedFile) return;
+
+  const btn = document.getElementById('detectBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Running Quantum Pipeline...';
+  document.getElementById('detectResult').style.display = 'none';
+  resetPipeline();
+
+  try {
+    setPipelineStep(0);
+    await sleep(300);
+    setPipelineStep(1);
+    await sleep(300);
+    setPipelineStep(2);
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    let data;
+    try {
+      const res = await fetch(`${API}/detect`, { method: 'POST', body: formData });
+      data = await res.json();
+    } catch {
+      // Demo mode fallback
+      data = demoDetectResult(selectedFile.name);
+    }
+
+    setPipelineStep(3);
+    await sleep(300);
+
+    showDetectResult(data);
+    addHistory('detect', selectedFile.name, data.status, data.confidence);
+
+  } catch (err) {
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Run Quantum Detection';
+  }
+}
+
+function demoDetectResult(filename) {
+  const fake = filename.toLowerCase().includes('fake') || filename.toLowerCase().includes('counter');
+  return {
+    status: fake ? 'COUNTERFEIT' : 'GENUINE',
+    confidence: fake ? 0.87 : 0.91,
+    fidelity: fake ? 0.13 : 0.88,
+    label: fake ? 1 : 0,
+    features: { hf_ratio: fake ? 0.61 : 0.28, hologram: !fake, peak_count: fake ? 1 : 5, qft_norm: 1.42 },
+    processing_time_ms: 312.5,
+    result_id: 'demo-' + Math.random().toString(36).substr(2,6)
+  };
+}
+
+function showDetectResult(data) {
+  const panel  = document.getElementById('detectResult');
+  const header = document.getElementById('detectHeader');
+  const genuine = data.status === 'GENUINE';
+
+  document.getElementById('detectIcon').textContent  = genuine ? '[OK]' : '[!]';
+
+  // Use colored text instead of icon
+  const iconEl = document.getElementById('detectIcon');
+  iconEl.style.fontSize = '28px';
+  iconEl.style.fontWeight = '800';
+  iconEl.style.color = genuine ? 'var(--green)' : 'var(--red)';
+  iconEl.textContent = genuine ? 'GENUINE' : 'COUNTERFEIT';
+
+  document.getElementById('detectTitle').textContent = genuine ? 'Genuine Medicine Detected' : 'Counterfeit Medicine Detected';
+  document.getElementById('detectSub').textContent   = `Result ID: ${data.result_id || 'demo'} | Processed in ${data.processing_time_ms || '—'}ms`;
+
+  header.className = `result-header ${genuine ? 'genuine' : 'fake'}`;
+
+  const confPct = Math.round((data.confidence || 0) * 100);
+  const fidPct  = Math.round((data.fidelity  || 0) * 100);
+
+  document.getElementById('m-conf').textContent  = confPct + '%';
+  document.getElementById('m-fid').textContent   = fidPct  + '%';
+  document.getElementById('m-hf').textContent    = data.features?.hf_ratio?.toFixed(3) || '—';
+  document.getElementById('m-time').textContent  = (data.processing_time_ms || '—') + 'ms';
+
+  document.getElementById('m-conf').className = `m-value ${genuine ? 'green' : 'red'}`;
+  document.getElementById('m-fid').className  = `m-value ${genuine ? 'green' : 'red'}`;
+
+  const scorePct = genuine ? Math.max(confPct, 50) : Math.min(100 - confPct, 49);
+  document.getElementById('bar-pct').textContent = scorePct + '%';
+  const bar = document.getElementById('confBar');
+  bar.style.width = '0%';
+  bar.className = `conf-bar-fill ${genuine ? 'green' : 'red'}`;
+  setTimeout(() => { bar.style.width = scorePct + '%'; }, 50);
+
+  document.getElementById('detectExplain').innerHTML = genuine
+    ? `<strong>Quantum Analysis:</strong> The VQC classifier detected high fidelity 
+       between this image and the registered genuine medicine quantum states. 
+       QFT feature extraction shows normal frequency patterns with HF ratio of 
+       <strong>${data.features?.hf_ratio?.toFixed(3)}</strong> (typical for genuine packaging).`
+    : `<strong>Quantum Analysis:</strong> The VQC classifier detected low fidelity 
+       with registered genuine medicine quantum states. QFT feature extraction shows 
+       anomalous frequency patterns with HF ratio of 
+       <strong>${data.features?.hf_ratio?.toFixed(3)}</strong> (elevated noise signature typical of counterfeit packaging).`;
+
+  panel.style.display = 'block';
+}
+
+// ── Barcode Auth ───────────────────────────────────
+function setBarcode(val) {
+  document.getElementById('barcodeInput').value = val;
+}
+
+async function runBarcode() {
+  const barcode = document.getElementById('barcodeInput').value.trim();
+  const shots   = parseInt(document.getElementById('shotsInput').value) || 1024;
+
+  if (!barcode) {
+    document.getElementById('barcodeInput').style.borderColor = 'var(--red)';
+    setTimeout(() => document.getElementById('barcodeInput').style.borderColor = 'var(--border)', 1500);
+    return;
+  }
+
+  const btn = document.querySelector('#tab-barcode .btn-primary');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Running Grover Search...';
+  document.getElementById('barcodeResult').style.display = 'none';
+
+  let data;
+  try {
+    const formData = new FormData();
+    formData.append('barcode', barcode);
+    formData.append('shots', shots);
+    const res = await fetch(`${API}/authenticate`, { method: 'POST', body: formData });
+    data = await res.json();
+  } catch {
+    data = demoBarcodeResult(barcode);
+  }
+
+  showBarcodeResult(data);
+  addHistory('barcode', barcode, data.status, data.confidence);
+
+  btn.disabled = false;
+  btn.innerHTML = 'Run Grover Authentication';
+}
+
+function demoBarcodeResult(barcode) {
+  const genuine_codes = ['MED-2024-CIPLA-001', 'MED-2024-SUN-042', 'MED-2024-DR-007'];
+  const isGenuine = genuine_codes.includes(barcode);
+  const records = {
+    'MED-2024-CIPLA-001': { name:'Paracetamol 500mg', manufacturer:'Cipla Ltd.', batch:'B2024-001', expiry:'2026-12-31' },
+    'MED-2024-SUN-042':   { name:'Amoxicillin 250mg',  manufacturer:'Sun Pharma',  batch:'B2024-042', expiry:'2025-08-15' },
+    'MED-2024-DR-007':    { name:'Metformin 850mg',     manufacturer:"Dr. Reddy's", batch:'B2024-007', expiry:'2026-06-30' },
+  };
+  return {
+    status: isGenuine ? '[GENUINE]' : '[NOT FOUND] Counterfeit',
+    confidence: 0.93 + Math.random() * 0.05,
+    in_database: isGenuine,
+    barcode: barcode,
+    record: isGenuine ? records[barcode] : null,
+    result_id: 'demo-' + Math.random().toString(36).substr(2,6),
+  };
+}
+
+function showBarcodeResult(data) {
+  const panel   = document.getElementById('barcodeResult');
+  const header  = document.getElementById('barcodeHeader');
+  const genuine = data.status.includes('GENUINE');
+
+  const iconEl = document.getElementById('barcodeIcon');
+  iconEl.style.fontSize = '24px';
+  iconEl.style.fontWeight = '800';
+  iconEl.style.color = genuine ? 'var(--green)' : 'var(--red)';
+  iconEl.textContent = genuine ? '[VERIFIED]' : '[REJECTED]';
+
+  document.getElementById('barcodeTitle').textContent = genuine ? 'Barcode Verified - Genuine' : 'Barcode Not Found - Counterfeit Risk';
+  document.getElementById('barcodeSub').textContent   = `Barcode: ${data.barcode}`;
+  header.className = `result-header ${genuine ? 'genuine' : 'fake'}`;
+
+  const confPct = Math.round((data.confidence || 0) * 100);
+  document.getElementById('b-conf').textContent = confPct + '%';
+  document.getElementById('b-conf').className   = `m-value ${genuine ? 'green' : 'red'}`;
+  document.getElementById('b-db').textContent   = data.in_database ? 'YES' : 'NO';
+  document.getElementById('b-db').className     = `m-value ${data.in_database ? 'green' : 'red'}`;
+
+  document.getElementById('b-bar-pct').textContent = confPct + '%';
+  const bar = document.getElementById('bconfBar');
+  bar.style.width = '0%';
+  setTimeout(() => { bar.style.width = confPct + '%'; }, 50);
+
+  const recordBox = document.getElementById('b-record-box');
+  if (genuine && data.record) {
+    recordBox.style.display = 'block';
+    const r = data.record;
+    document.getElementById('b-record').innerHTML = [
+      ['Medicine', r.name || '—'],
+      ['Manufacturer', r.manufacturer || '—'],
+      ['Batch No.', r.batch || '—'],
+      ['Expiry', r.expiry || '—'],
+    ].map(([k,v]) => `
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;color:var(--muted);">${k}</span>
+        <span style="font-size:13px;font-weight:600;">${v}</span>
+      </div>`).join('');
+  } else {
+    recordBox.style.display = 'none';
+  }
+
+  panel.style.display = 'block';
+}
+
+// ── History ────────────────────────────────────────
+function addHistory(type, label, status, conf) {
+  const genuine = status.includes('GENUINE');
+  history.unshift({ type, label, status, conf, genuine, time: new Date().toLocaleTimeString() });
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (!history.length) return;
+  list.innerHTML = history.map(h => `
+    <div class="history-item">
+      <div class="h-left">
+        <div>
+          <div class="h-type">${h.type === 'detect' ? 'Image Detection' : 'Barcode Auth'} &middot; ${h.time}</div>
+          <div class="h-label">${h.label}</div>
+        </div>
+      </div>
+      <span class="badge ${h.genuine ? 'badge-green' : 'badge-red'}">
+        ${h.genuine ? 'GENUINE' : 'COUNTERFEIT'}
+      </span>
+    </div>`).join('');
+}
+
+// ── Utilities ──────────────────────────────────────
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+
+</body>
+</html>

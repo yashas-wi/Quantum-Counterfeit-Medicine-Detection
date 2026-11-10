@@ -1,0 +1,54 @@
+# ─────────────────────────────────────────────
+# Project Configuration
+# Quantum Image Processing - Counterfeit Medicine Detection
+# ─────────────────────────────────────────────
+
+project:
+  name: "Quantum Medicine Detector"
+  version: "1.0.0"
+  author: "Your Name"
+  institution: "Your College Name"
+
+quantum:
+  backend: "aer_simulator"        # Options: aer_simulator, ibm_brisbane, ibm_kyoto
+  n_qubits: 8                     # Number of qubits for image encoding
+  shots: 1024                     # Measurement shots
+  encoding: "NEQR"                # Options: NEQR, FRQI
+  noise_model: true               # Enable NISQ noise simulation
+  error_mitigation: "ZNE"         # Zero Noise Extrapolation
+
+vqc:
+  n_layers: 3                     # VQC circuit layers
+  optimizer: "COBYLA"             # Options: COBYLA, SPSA, Adam
+  max_iterations: 200
+  learning_rate: 0.01
+
+dataset:
+  image_size: [64, 64]            # Resize images to this size
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+  augmentation: true
+  classes:
+    - genuine
+    - counterfeit
+
+vision:
+  color_channels: "RGB"
+  edge_detection: "canny"
+  texture_method: "LBP"           # Local Binary Pattern
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  debug: true
+
+blockchain:
+  network: "ganache"              # Options: ganache, ropsten, mainnet
+  contract_address: ""            # Set after deployment
+  provider_url: "http://127.0.0.1:7545"
+
+results:
+  save_figures: true
+  figures_dir: "results/figures"
+  log_level: "INFO"

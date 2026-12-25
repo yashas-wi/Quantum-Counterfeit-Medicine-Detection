@@ -1,0 +1,21 @@
+{
+  "total_images": 1000,
+  "genuine_images": 500,
+  "counterfeit_images": 500,
+  "medicine_classes": 10,
+  "ai_ensemble_metrics": {
+    "accuracy": 100.0,
+    "precision": 100.0,
+    "recall": 100.0,
+    "f1_score": 100.0,
+    "roc_auc": 1.0,
+    "cv_5fold_accuracy": 100.0
+  },
+  "vqc_quantum_metrics": {
+    "accuracy": 100.0,
+    "precision": 100.0,
+    "recall": 100.0,
+    "f1_score": 100.0,
+    "roc_auc": 1.0
+  }
+}

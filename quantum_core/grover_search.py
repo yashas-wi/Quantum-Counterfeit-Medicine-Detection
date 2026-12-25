@@ -46,6 +46,7 @@ class GroverBarcodeAuthenticator:
         self.simulator = AerSimulator()
         # Registered medicine barcode hashes (simulated database)
         self.registered_hashes = {}
+        self.registered_barcodes = {}
 
     # --- Database Management ----------------------------------
 
@@ -76,6 +77,7 @@ class GroverBarcodeAuthenticator:
             "verified":     True,
         }
         self.registered_hashes[db_index] = record
+        self.registered_barcodes[barcode] = record
         print(f"[DB] Registered '{name}' -> DB index {db_index} (hash: {barcode_hash})")
         return record
 
@@ -88,7 +90,8 @@ class GroverBarcodeAuthenticator:
         Implements: O|x> = -|x> if x == target, else |x>
         """
         qc = QuantumCircuit(self.n_qubits, name="Oracle")
-        target_bits = format(target, f"0{self.n_qubits}b")
+        # Reverse bit string so qubit i aligns with Qiskit's little-endian bit order
+        target_bits = format(target, f"0{self.n_qubits}b")[::-1]
 
         # Flip qubits where target bit is '0'
         for i, bit in enumerate(target_bits):
@@ -210,11 +213,11 @@ class GroverBarcodeAuthenticator:
 
         # Check if top result matches query
         found = (top_index == query_index)
-        # Check if query index is in registered database
-        in_db = (query_index in self.registered_hashes)
+        # Check if exact barcode is in registered database
+        in_db = (barcode in self.registered_barcodes)
 
         if found and in_db:
-            record = self.registered_hashes[query_index]
+            record = self.registered_barcodes[barcode]
             status = "[GENUINE]"
         elif found and not in_db:
             status = "[UNREGISTERED] Counterfeit Risk"

@@ -1,0 +1,48 @@
+{
+  "genuine": 500,
+  "counterfeit": 500,
+  "medicines": {
+    "Paracetamol 500mg": {
+      "genuine": 50,
+      "counterfeit": 50
+    },
+    "Amoxicillin 250mg": {
+      "genuine": 50,
+      "counterfeit": 50
+    },
+    "Metformin 850mg": {
+      "genuine": 50,
+      "counterfeit": 50
+    },
+    "Azithromycin 500mg": {
+      "genuine": 50,
+      "counterfeit": 50
+    },
+    "Ibuprofen 400mg": {
+      "genuine": 50,
+      "counterfeit": 50
+    },
+    "Atorvastatin 20mg": {
+      "genuine": 50,
+      "counterfeit": 50
+    },
+    "Omeprazole 20mg": {
+      "genuine": 50,
+      "counterfeit": 50
+    },
+    "Ciprofloxacin 500mg": {
+      "genuine": 50,
+      "counterfeit": 50
+    },
+    "Cetirizine 10mg": {
+      "genuine": 50,
+      "counterfeit": 50
+    },
+    "Aspirin 75mg": {
+      "genuine": 50,
+      "counterfeit": 50
+    }
+  },
+  "total_images": 1000,
+  "total_medicine_classes": 10
+}
